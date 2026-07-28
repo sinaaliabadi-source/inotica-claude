@@ -1,0 +1,13 @@
+# اینوتیکا — بستن کامل دسترسی وب به پوشهٔ app
+# این پوشه فقط از طریق require در public/index.php استفاده می‌شود.
+
+# Apache 2.4
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Apache 2.2
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
