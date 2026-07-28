@@ -152,6 +152,53 @@ $router->get('/news',         [NewsController::class, 'index']);
 $router->get('/news/{slug}',  [NewsController::class, 'show']);
 $router->get('/page/{slug}',  [PageController::class, 'show']);
 
+// ============================================================
+//  کامیونیتی — فاز ۱ (پروفایل، شوکیس، تعاملات، فید، اعلان، مدراسیون)
+// ============================================================
+
+// سرو مدیای شوکیس (خارج از webroot، از storage)
+$router->get('/media/showcases/{shard}/{file}', [MediaController::class, 'show']);
+
+// فید و کشف
+$router->get('/community',      [FeedController::class, 'index']);
+$router->get('/bookmarks',      [FeedController::class, 'bookmarks']);
+$router->get('/tools/{slug}',   [FeedController::class, 'tool']);
+
+// اعلان‌ها
+$router->get('/notifications',       [NotificationController::class, 'index']);
+$router->post('/notifications/read', [NotificationController::class, 'readAll']);
+
+// تأیید ایمیل
+$router->get('/verify-email',           [EmailVerificationController::class, 'notice']);
+$router->post('/verify-email/resend',   [EmailVerificationController::class, 'resend']);
+$router->get('/verify-email/{token}',   [EmailVerificationController::class, 'verify']);
+
+// پروفایل کامیونیتی — مسیرهای ثابت پیش از /@{username}
+$router->get('/settings/profile',  [ProfileController::class, 'edit']);
+$router->post('/settings/profile', [ProfileController::class, 'update']);
+$router->post('/users/{id}/follow',[ProfileController::class, 'toggleFollow']);
+
+// شوکیس — مسیرهای ثابت پیش از /s/{slug}
+$router->get('/s/create',          [ShowcaseController::class, 'create']);
+$router->post('/s/store',          [ShowcaseController::class, 'store']);
+$router->get('/s/{slug}',          [ShowcaseController::class, 'show']);
+$router->get('/s/{slug}/edit',     [ShowcaseController::class, 'edit']);
+$router->post('/s/{slug}/update',  [ShowcaseController::class, 'update']);
+$router->post('/s/{slug}/delete',  [ShowcaseController::class, 'destroy']);
+$router->post('/s/{slug}/media/delete', [ShowcaseController::class, 'deleteMedia']);
+
+// تعاملات
+$router->post('/s/{slug}/upvote',   [InteractionController::class, 'upvote']);
+$router->post('/s/{slug}/bookmark', [InteractionController::class, 'bookmark']);
+$router->post('/s/{slug}/comment',  [InteractionController::class, 'comment']);
+$router->post('/comment/{id}/delete',[InteractionController::class, 'deleteComment']);
+
+// گزارش محتوا
+$router->post('/report', [ReportController::class, 'submit']);
+
+// پروفایل عمومی — آخرین چون الگوی /@ عام است
+$router->get('/@{username}', [ProfileController::class, 'show']);
+
 // چرخهٔ فروش (فاز ۴)
 $router->get('/checkout',           [CheckoutController::class, 'start']);
 $router->post('/checkout',          [CheckoutController::class, 'place']);
@@ -242,6 +289,11 @@ $router->post('/admin/news/store',       [AdminNewsController::class, 'store']);
 $router->get('/admin/news/{id}/edit',    [AdminNewsController::class, 'edit']);
 $router->post('/admin/news/{id}/update', [AdminNewsController::class, 'update']);
 $router->post('/admin/news/{id}/delete', [AdminNewsController::class, 'destroy']);
+
+// گزارش‌های محتوای کامیونیتی (فاز ۱)
+$router->get('/admin/reports',                [AdminReportController::class, 'index']);
+$router->post('/admin/reports/{id}/resolve',  [AdminReportController::class, 'resolve']);
+$router->post('/admin/reports/{id}/dismiss',  [AdminReportController::class, 'dismiss']);
 
 // تنظیمات
 $router->get('/admin/settings',  [AdminSettingsController::class, 'index']);

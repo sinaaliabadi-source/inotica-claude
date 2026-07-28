@@ -12,6 +12,7 @@ $adminMenu = [
     'needs'     => ['label' => 'سیستم‌یاب',       'href' => url('/admin/needs')],
     'leads'     => ['label' => 'لیدها',           'href' => url('/admin/leads')],
     'reviews'   => ['label' => 'نظرات',           'href' => url('/admin/reviews')],
+    'reports'   => ['label' => 'گزارش‌ها',         'href' => url('/admin/reports')],
     'tickets'   => ['label' => 'تیکت‌ها',         'href' => url('/admin/tickets')],
     'pages'     => ['label' => 'صفحات',           'href' => url('/admin/pages')],
     'news'      => ['label' => 'تازه‌ها',          'href' => url('/admin/news')],

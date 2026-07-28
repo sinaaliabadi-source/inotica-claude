@@ -70,7 +70,16 @@ final class RegisterController extends Controller
         if ($user) {
             Auth::login($user);
         }
-        flash('buyer_ok', 'خوش آمدید! حساب خریدار شما ساخته شد.');
+
+        // صدور و ارسال لینک تأیید ایمیل (لازم برای انتشار در کامیونیتی)
+        try {
+            $raw = EmailVerification::issue($userId);
+            Notify::email($email, 'تأیید ایمیل اینوتیکا', "برای فعال‌سازی حساب کامیونیتی روی این لینک بزنید:\n" . url('/verify-email/' . $raw));
+        } catch (\Throwable $e) {
+            error_log('[register.verify] ' . $e->getMessage());
+        }
+
+        flash('buyer_ok', 'خوش آمدید! حساب شما ساخته شد. برای انتشار در کامیونیتی، ایمیل خود را تأیید کنید.');
         redirect('/buyer/dashboard');
     }
 

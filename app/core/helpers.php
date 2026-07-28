@@ -69,6 +69,12 @@ function asset(string $path): string {
     return $v ? ($rel . '?v=' . $v) : $rel;
 }
 
+/* آدرس سرو مدیای کامیونیتی (ذخیره‌شده در storage، سرو از طریق MediaController) */
+function media_url(?string $storagePath): string
+{
+    return $storagePath ? url('/media/' . ltrim($storagePath, '/')) : '';
+}
+
 /* ---------------------------------------------------------------
  * ارقام فارسی و فرمت قیمت (تومان)
  * ------------------------------------------------------------- */

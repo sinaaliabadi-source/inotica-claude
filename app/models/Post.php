@@ -11,13 +11,13 @@ final class Post extends Model
     /** لیست منتشرشده با صفحه‌بندی (مرتب بر اساس published_at نزولی) */
     public static function publishedPaginated(int $page = 1, int $perPage = 9): array
     {
-        $total   = (int) Database::column("SELECT COUNT(*) FROM posts WHERE status = 'published'");
+        $total   = (int) Database::column("SELECT COUNT(*) FROM posts WHERE type = 'news' AND status = 'published'");
         $pages   = max(1, (int) ceil($total / $perPage));
         $page    = max(1, min($pages, $page));
         $offset  = ($page - 1) * $perPage;
 
         $items = Database::fetchAll(
-            "SELECT * FROM posts WHERE status = 'published'
+            "SELECT * FROM posts WHERE type = 'news' AND status = 'published'
              ORDER BY COALESCE(published_at, created_at) DESC, id DESC
              LIMIT $perPage OFFSET $offset",
             []
@@ -27,7 +27,7 @@ final class Post extends Model
 
     public static function findPublishedBySlug(string $slug): ?array
     {
-        return Database::fetch("SELECT * FROM posts WHERE slug = ? AND status = 'published' LIMIT 1", [$slug]);
+        return Database::fetch("SELECT * FROM posts WHERE type = 'news' AND slug = ? AND status = 'published' LIMIT 1", [$slug]);
     }
 
     /** آخرین مطالب منتشرشده (فوتر/هدر) */
@@ -35,7 +35,7 @@ final class Post extends Model
     {
         $n = max(1, min(10, $n));
         return Database::fetchAll(
-            "SELECT title, slug, published_at, created_at FROM posts WHERE status = 'published'
+            "SELECT title, slug, published_at, created_at FROM posts WHERE type = 'news' AND status = 'published'
              ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT $n"
         );
     }
@@ -44,7 +44,7 @@ final class Post extends Model
 
     public static function adminListing(): array
     {
-        return Database::fetchAll('SELECT * FROM posts ORDER BY id DESC LIMIT 300');
+        return Database::fetchAll("SELECT * FROM posts WHERE type = 'news' ORDER BY id DESC LIMIT 300");
     }
 
     public static function findById(int $id): ?array
