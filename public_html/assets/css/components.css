@@ -513,3 +513,8 @@ input[type=range] { width:100%; accent-color:var(--brand); }
   .form-grid-2{grid-template-columns:1fr}
   .profile-head{flex-direction:column}
 }
+
+/* -- سوییچ نقش در فرم ثبت‌نام (خریدار/فروشنده) -- */
+.role-switch{display:flex;gap:4px;background:var(--bg-alt);border-radius:999px;padding:4px;margin:0 auto 18px;max-width:280px}
+.role-tab{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-weight:700;color:var(--ink-soft);font-size:.95rem;transition:.15s}
+.role-tab.is-active{background:var(--brand);color:#fff;box-shadow:var(--shadow-sm)}

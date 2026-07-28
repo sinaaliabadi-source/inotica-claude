@@ -32,7 +32,7 @@ final class Product extends Model
             "SELECT p.*, c.title AS category_title, c.slug AS category_slug, s.display_name AS seller_name, s.slug AS seller_slug
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             JOIN sellers s ON s.id = p.seller_id
+             LEFT JOIN sellers s ON s.id = p.seller_id
              WHERE p.status = 'published'
              ORDER BY p.rating DESC, p.sales_count DESC
              LIMIT $limit",
@@ -123,7 +123,7 @@ final class Product extends Model
                     s.display_name AS seller_name, s.slug AS seller_slug
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             JOIN sellers s ON s.id = p.seller_id
+             LEFT JOIN sellers s ON s.id = p.seller_id
              $join
              WHERE $whereSql
              ORDER BY $sort
@@ -313,6 +313,27 @@ final class Product extends Model
     public static function statusLabel(string $s): string
     {
         return self::STATUS_LABELS[$s] ?? $s;
+    }
+
+    /**
+     * تغییر وضعیت محصول. هنگام انتشار، اگر published_at خالی باشد ست می‌شود
+     * تا مرتب‌سازی «تازه‌ترین» درست کار کند.
+     */
+    public static function setStatus(int $id, string $status): void
+    {
+        if (!isset(self::STATUS_LABELS[$status])) {
+            return;
+        }
+        if ($status === 'published') {
+            Database::run(
+                "UPDATE products SET status = 'published',
+                        published_at = COALESCE(published_at, NOW())
+                 WHERE id = ?",
+                [$id]
+            );
+        } else {
+            Database::run('UPDATE products SET status = ? WHERE id = ?', [$status, $id]);
+        }
     }
 
     /** برچسب فارسی سطح ارزیابی */

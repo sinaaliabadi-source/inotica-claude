@@ -223,6 +223,8 @@ $router->post('/admin/products/store',         [AdminProductController::class, '
 $router->get('/admin/products/{id}/edit',      [AdminProductController::class, 'edit']);
 $router->post('/admin/products/{id}/update',   [AdminProductController::class, 'update']);
 $router->post('/admin/products/{id}/delete',   [AdminProductController::class, 'destroy']);
+$router->post('/admin/products/{id}/publish',   [AdminProductController::class, 'publish']);
+$router->post('/admin/products/{id}/unpublish', [AdminProductController::class, 'unpublish']);
 $router->post('/admin/products/{id}/upload',   [AdminProductController::class, 'upload']);
 $router->post('/admin/products/{id}/evaluation',[AdminProductController::class, 'saveEvaluation']);
 

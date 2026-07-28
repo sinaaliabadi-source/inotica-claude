@@ -1,8 +1,9 @@
 <?php
 /**
- * RegisterController — ثبت‌نام خریدار.
+ * RegisterController — ثبت‌نام خریدار و فروشنده (انتخاب نقش در همان فرم).
  * مسیرها: GET/POST /register
- * فقط نقش buyer اینجا ساخته می‌شود؛ ثبت فروشنده از مسیر «فروشنده شو» و تأیید ادمین است.
+ * خریدار بلافاصله فعال می‌شود؛ فروشنده با حساب کاربری فعال (برای ورود) ولی
+ * رکورد فروشندگی «در انتظار تأیید» ساخته می‌شود و تا تأیید ادمین محصولش منتشر نمی‌شود.
  */
 final class RegisterController extends Controller
 {
@@ -13,9 +14,11 @@ final class RegisterController extends Controller
         if (Auth::check()) {
             redirect(Auth::dashboardPath());
         }
+        $role = post('role') === 'seller' || get('role') === 'seller' ? 'seller' : 'buyer';
         $this->view('auth/register', [
-            'title'      => 'ثبت‌نام خریدار — اینوتیکا',
+            'title'      => 'ثبت‌نام — اینوتیکا',
             'nav_active' => '',
+            'role'       => $role,
         ]);
     }
 
@@ -28,13 +31,14 @@ final class RegisterController extends Controller
             redirect('/register');
         }
 
+        $role     = post('role') === 'seller' ? 'seller' : 'buyer';
         $name     = trim((string) post('name', ''));
         $email    = trim(mb_strtolower((string) post('email', '')));
         $mobile   = trim((string) post('mobile', ''));
         $password = (string) post('password', '');
         $confirm  = (string) post('password_confirm', '');
 
-        $old = ['name' => $name, 'email' => $email, 'mobile' => $mobile];
+        $old = ['name' => $name, 'email' => $email, 'mobile' => $mobile, 'role' => $role];
 
         // اعتبارسنجی ورودی‌ها
         if (!valid_name($name)) {
@@ -42,6 +46,10 @@ final class RegisterController extends Controller
         }
         if ($email === '' || !valid_email($email)) {
             $this->fail('ایمیل معتبر وارد کنید.', $old);
+        }
+        // موبایل برای فروشنده الزامی است (راه ارتباطی)، برای خریدار اختیاری
+        if ($role === 'seller' && !valid_mobile($mobile)) {
+            $this->fail('برای حساب فروشنده، شمارهٔ موبایل معتبر (09xxxxxxxxx) لازم است.', $old);
         }
         if ($mobile !== '' && !valid_mobile($mobile)) {
             $this->fail('شمارهٔ موبایل باید مثل 09xxxxxxxxx باشد.', $old);
@@ -58,11 +66,9 @@ final class RegisterController extends Controller
             $this->fail('این ایمیل قبلاً ثبت شده است.', $old);
         }
 
-        $userId = Database::insert(
-            'INSERT INTO users (role, name, email, mobile, password_hash, status)
-             VALUES ("buyer", ?, ?, ?, ?, "active")',
-            [$name, $email, $mobile !== '' ? $mobile : null, password_hash($password, PASSWORD_DEFAULT)]
-        );
+        $userId = $role === 'seller'
+            ? $this->createSeller($name, $email, $mobile, $password)
+            : $this->createBuyer($name, $email, $mobile, $password);
 
         clear_old();
         // ورود خودکار پس از ثبت‌نام
@@ -74,13 +80,64 @@ final class RegisterController extends Controller
         // صدور و ارسال لینک تأیید ایمیل (لازم برای انتشار در کامیونیتی)
         try {
             $raw = EmailVerification::issue($userId);
-            Notify::email($email, 'تأیید ایمیل اینوتیکا', "برای فعال‌سازی حساب کامیونیتی روی این لینک بزنید:\n" . url('/verify-email/' . $raw));
+            Notify::email($email, 'تأیید ایمیل اینوتیکا', "برای فعال‌سازی حساب روی این لینک بزنید:\n" . url('/verify-email/' . $raw));
         } catch (\Throwable $e) {
             error_log('[register.verify] ' . $e->getMessage());
         }
 
+        if ($role === 'seller') {
+            flash('seller_ok', 'حساب فروشندگی شما ساخته شد و در انتظار تأیید ادمین است. می‌توانید نمایه و محصولات (پیش‌نویس) خود را آماده کنید.');
+            redirect('/seller/dashboard');
+        }
+
         flash('buyer_ok', 'خوش آمدید! حساب شما ساخته شد. برای انتشار در کامیونیتی، ایمیل خود را تأیید کنید.');
         redirect('/buyer/dashboard');
+    }
+
+    /** ساخت حساب خریدار (بلافاصله فعال) و بازگرداندن user_id */
+    private function createBuyer(string $name, string $email, string $mobile, string $password): int
+    {
+        return Database::insert(
+            'INSERT INTO users (role, name, email, mobile, password_hash, status)
+             VALUES ("buyer", ?, ?, ?, ?, "active")',
+            [$name, $email, $mobile !== '' ? $mobile : null, password_hash($password, PASSWORD_DEFAULT)]
+        );
+    }
+
+    /** ساخت حساب فروشنده (کاربر فعال + رکورد فروشندگی pending) و بازگرداندن user_id */
+    private function createSeller(string $name, string $email, string $mobile, string $password): int
+    {
+        // اسلاگ یکتا از نام
+        $slug = slugify($name) ?: 'seller';
+        while (Seller::slugExists($slug)) {
+            $slug .= '-' . substr(bin2hex(random_bytes(2)), 0, 3);
+        }
+        // سال عضویت به شمسی
+        [$jy] = gregorian_to_jalali((int) date('Y'), (int) date('n'), (int) date('j'));
+
+        try {
+            Seller::createWithUser([
+                'display_name'      => $name,
+                'email'             => $email,
+                'mobile'            => $mobile !== '' ? $mobile : null,
+                'password_hash'     => password_hash($password, PASSWORD_DEFAULT),
+                'slug'              => $slug,
+                'bio'               => null,
+                'member_since_year' => $jy,
+                'avg_response_hours'=> null,
+                'sales_count'       => 0,
+                'rating'            => 0,
+                'resolve_rate'      => 0,
+                'badges'            => null,
+                'status'            => 'pending',   // در انتظار تأیید ادمین
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[register.seller] ' . $e->getMessage());
+            $this->fail('خطا در ساخت حساب فروشنده. دوباره تلاش کنید.', ['name' => $name, 'email' => $email, 'mobile' => $mobile, 'role' => 'seller']);
+        }
+
+        $user = User::findByEmail($email);
+        return (int) ($user['id'] ?? 0);
     }
 
     /** خطای اعتبارسنجی: ذخیرهٔ مقادیر قبلی و بازگشت به فرم */
@@ -88,6 +145,6 @@ final class RegisterController extends Controller
     {
         flash('error', $msg);
         set_old($old);
-        redirect('/register');
+        redirect('/register' . (($old['role'] ?? '') === 'seller' ? '?role=seller' : ''));
     }
 }

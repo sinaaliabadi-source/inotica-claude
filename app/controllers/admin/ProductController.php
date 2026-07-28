@@ -76,6 +76,32 @@ final class AdminProductController extends AdminBaseController
         redirect('/admin/products');
     }
 
+    /** انتشار سریع محصول (تأیید نهایی) — وضعیت را published و در صورت نبود، published_at را ست می‌کند */
+    public function publish(array $params): void
+    {
+        $this->requirePost();
+        $id = (int) ($params['id'] ?? 0);
+        if (!Product::findByIdFull($id)) {
+            abort(404);
+        }
+        Product::setStatus($id, 'published');
+        flash('admin_ok', 'محصول منتشر شد و در صفحهٔ محصولات نمایش داده می‌شود.');
+        redirect('/admin/products');
+    }
+
+    /** لغو انتشار (بازگشت به پیش‌نویس) */
+    public function unpublish(array $params): void
+    {
+        $this->requirePost();
+        $id = (int) ($params['id'] ?? 0);
+        if (!Product::findByIdFull($id)) {
+            abort(404);
+        }
+        Product::setStatus($id, 'draft');
+        flash('admin_ok', 'انتشار محصول لغو شد.');
+        redirect('/admin/products');
+    }
+
     /** آپلود فایل محصول به storage */
     public function upload(array $params): void
     {

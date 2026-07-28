@@ -57,6 +57,15 @@ return [
         'allowed_ext' => ['zip', 'rar', 'tar', 'gz', 'sql', 'pdf'],
     ],
 
+    // ---- ایمیل خروجی ----
+    // روی هاست cPanel تابع mail() معمولاً فعال است. from_email بهتر است روی همان
+    // دامنه باشد تا به اسپم نرود (مثلاً no-reply@inotica.com). روی لوکال enabled=false.
+    'mail' => [
+        'enabled'    => true,
+        'from_email' => 'no-reply@inotica.com',
+        'from_name'  => 'اینوتیکا',
+    ],
+
     // ---- کامیونیتی (فاز ۱) ----
     // محدودیت‌های آپلود مدیای شوکیس و سقف‌های ضداسپم. اندازه‌ها بر حسب بایت.
     'community' => [

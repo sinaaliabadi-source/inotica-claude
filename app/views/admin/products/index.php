@@ -28,6 +28,17 @@
                     <td><span class="pill pill--<?= e($p['status']) ?>"><?= e(Product::statusLabel($p['status'])) ?></span></td>
                     <td class="row-actions">
                         <a href="<?= e(url('/admin/products/' . $p['id'] . '/edit')) ?>" class="btn btn-ghost btn-sm">ویرایش</a>
+                        <?php if ($p['status'] !== 'published'): ?>
+                            <form method="post" action="<?= e(url('/admin/products/' . $p['id'] . '/publish')) ?>">
+                                <?= csrf_field() ?>
+                                <button class="btn btn-success btn-sm">انتشار</button>
+                            </form>
+                        <?php else: ?>
+                            <form method="post" action="<?= e(url('/admin/products/' . $p['id'] . '/unpublish')) ?>">
+                                <?= csrf_field() ?>
+                                <button class="btn btn-ghost btn-sm">لغو انتشار</button>
+                            </form>
+                        <?php endif; ?>
                         <form method="post" action="<?= e(url('/admin/products/' . $p['id'] . '/delete')) ?>" onsubmit="return confirm('حذف این محصول؟')">
                             <?= csrf_field() ?>
                             <button class="btn btn-danger btn-sm">حذف</button>
