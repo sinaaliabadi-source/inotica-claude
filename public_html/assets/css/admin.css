@@ -1,0 +1,113 @@
+/* ==========================================================================
+   اینوتیکا — استایل پنل مدیریت (فاز ۳)
+   مکمل app.css؛ فقط در layout ادمین بارگذاری می‌شود.
+   ========================================================================== */
+
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-danger:hover { background:#a5271b; color:#fff; }
+
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+.card + .card { margin-top:18px; }
+.card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; }
+.card-head h3 { margin:0; font-size:16px; }
+
+.back-link { display:inline-block; margin-bottom:16px; font-weight:700; font-size:14px; }
+
+/* ---- شمارنده‌ها ---- */
+.stat-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:22px; }
+.stat-card { background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius);
+  padding:20px; box-shadow:var(--shadow-sm); color:inherit; display:flex; flex-direction:column; gap:6px; transition:.15s; }
+.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow); color:inherit; }
+.stat-card-num { font-size:28px; font-weight:900; color:var(--brand); }
+.stat-card-label { font-size:13px; color:var(--ink-soft); }
+
+.admin-cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+
+/* ---- جدول‌ها ---- */
+.admin-table { width:100%; border-collapse:collapse; font-size:14px; }
+.admin-table th, .admin-table td { text-align:right; padding:11px 10px; border-bottom:1px solid var(--border-soft); vertical-align:middle; }
+.admin-table th { color:var(--ink-soft); font-weight:700; font-size:13px; }
+.admin-table tbody tr:hover { background:var(--bg-alt); }
+.cell-wrap { max-width:320px; color:var(--ink-soft); }
+.ltr { direction:ltr; text-align:left; font-family:ui-monospace,monospace; font-size:12px; }
+
+.kv-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
+.kv-table th, .kv-table td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--border-soft); font-size:14px; }
+.kv-table th { color:var(--ink-soft); font-weight:700; width:35%; }
+
+/* ---- نشان وضعیت ---- */
+.pill { display:inline-block; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; background:var(--bg-alt); color:var(--ink-soft); white-space:nowrap; }
+.pill--published, .pill--paid, .pill--answered { background:var(--success-soft); color:var(--success); }
+.pill--pending, .pill--draft, .pill--open { background:#FFF1E2; color:#C96A16; }
+.pill--rejected, .pill--canceled, .pill--closed { background:var(--danger-soft); color:var(--danger); }
+
+/* ---- نوار ابزار / فیلتر ---- */
+.admin-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+.admin-filter { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.admin-filter select, .admin-filter input { width:auto; }
+.row-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.row-actions form { display:inline; }
+
+/* ---- فرم‌ها ---- */
+.admin-form .field { margin-bottom:14px; }
+.check-row { display:flex; gap:16px; flex-wrap:wrap; }
+.eval-row { align-items:end; }
+.upload-form { display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+.status-form { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+.status-form select, .status-form input { width:auto; }
+.settings-form .btn { margin-top:6px; }
+
+/* ---- پیشنهادها ---- */
+.proposal-item { border:1px solid var(--border-soft); border-radius:12px; padding:14px; margin-bottom:12px; }
+.proposal-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.proposal-meta { font-size:13px; color:var(--ink-soft); margin-bottom:6px; }
+
+/* ---- تیکت ---- */
+.ticket-contact { margin-bottom:14px; }
+.ticket-thread { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.ticket-msg { border-radius:12px; padding:12px 14px; max-width:80%; }
+.ticket-msg--user { background:var(--bg-alt); align-self:flex-start; }
+.ticket-msg--admin { background:var(--brand-soft); align-self:flex-end; }
+.ticket-msg-meta { font-size:11px; color:var(--ink-faint); margin-bottom:4px; }
+.reply-form { margin-top:12px; }
+.lead-detail { font-size:13px; }
+
+@media (max-width: 860px) {
+  .stat-cards { grid-template-columns:repeat(2,1fr); }
+  .admin-cols { grid-template-columns:1fr; }
+  .grid-2, .grid-3 { grid-template-columns:1fr; }
+  .admin-table { display:block; overflow-x:auto; white-space:nowrap; }
+}
+
+/* ---------------------------------------------------------------
+ * افزوده‌های فاز پنل خریدار/فروشنده (پرامپت‌های #۳ و #۱۰)
+ * ------------------------------------------------------------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px}
+.stat-grid .stat-card{text-align:center}
+.stat-link{display:inline-block;margin-top:8px;font-size:.85rem;color:var(--brand)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-head h2{margin:0}
+
+/* برچسب‌های وضعیت رنگی */
+.pill-warn{background:var(--accent-soft);color:var(--accent)}
+.pill-ok{background:var(--success-soft);color:var(--success)}
+.pill-danger{background:var(--danger-soft);color:var(--danger)}
+
+/* فهرست جزئیات کلید/مقدار */
+.detail-list{display:grid;gap:10px;margin:0}
+.detail-list>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border-soft);padding-bottom:8px}
+.detail-list dt{color:var(--ink-soft);margin:0}
+.detail-list dd{margin:0;font-weight:600}
+
+.key-code{background:var(--bg-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:2px 8px;direction:ltr;display:inline-block}
+
+/* فرم‌های پنل */
+.form-card{max-width:560px}
+.stacked-form{display:grid;gap:14px}
+.stacked-form .btn{justify-self:start}
+.form-sep{border:0;border-top:1px solid var(--border);margin:18px 0 6px}
+
+/* ورودی کوچک داخل عملیات ردیف (یادداشت پرداخت برداشت) — پرامپت #۶ */
+.input-sm{padding:4px 8px;font-size:.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);max-width:150px;margin-inline-end:6px}
