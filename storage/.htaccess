@@ -1,0 +1,10 @@
+# اینوتیکا — بستن کامل دسترسی وب به پوشهٔ storage
+# فایل‌های محصولات فقط از طریق اسکریپت دانلود با چک مالکیت سرو می‌شوند.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
