@@ -139,6 +139,13 @@ $router->get('/seller/{slug}',  [SellerController::class, 'profile']);
 $router->get('/become-seller',  [SellerController::class, 'become']);
 $router->post('/become-seller', [LeadController::class, 'becomeSeller']);
 
+// شوکیس — ثبت توسط هر کاربر لاگین‌شده؛ انتشار پس از تأیید ادمین
+$router->get('/s',                [ShowcaseController::class, 'index']);
+$router->get('/s/create',         [ShowcaseController::class, 'create']);
+$router->post('/s/store',         [ShowcaseController::class, 'store']);
+$router->get('/s/{id}/edit',      [ShowcaseController::class, 'edit']);
+$router->post('/s/{id}/update',   [ShowcaseController::class, 'update']);
+
 // سیستم‌یاب
 $router->get('/sistemyab',                    [SistemyabController::class, 'board']);
 $router->post('/sistemyab/need',              [SistemyabController::class, 'submitNeed']);
@@ -212,6 +219,11 @@ $router->post('/admin/needs/{id}/status',   [AdminNeedController::class, 'update
 $router->post('/admin/needs/{id}/proposal', [AdminNeedController::class, 'updateProposal']);
 $router->post('/admin/needs/{id}/approve',  [AdminNeedController::class, 'approve']);   // پرامپت #۹
 $router->post('/admin/needs/{id}/reject',   [AdminNeedController::class, 'reject']);    // پرامپت #۹
+
+// شوکیس‌ها
+$router->get('/admin/showcases',                [AdminShowcaseController::class, 'index']);
+$router->post('/admin/showcases/{id}/approve',  [AdminShowcaseController::class, 'approve']);
+$router->post('/admin/showcases/{id}/reject',   [AdminShowcaseController::class, 'reject']);
 
 // لیدها
 $router->get('/admin/leads',             [AdminLeadController::class, 'index']);

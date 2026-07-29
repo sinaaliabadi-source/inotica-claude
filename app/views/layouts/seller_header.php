@@ -8,6 +8,7 @@ $sellerMenu = [
     'orders'    => ['label' => 'سفارش‌ها',    'href' => url('/seller/orders')],
     'wallet'    => ['label' => 'کیف‌پول',      'href' => url('/seller/wallet')],
     'store'     => ['label' => 'فروشگاه اکانت', 'href' => url('/seller/store')],
+    'showcases' => ['label' => 'شوکیس‌های من', 'href' => url('/s')],
     'profile'   => ['label' => 'نمایهٔ من',   'href' => url('/seller/profile')],
 ];
 ?>

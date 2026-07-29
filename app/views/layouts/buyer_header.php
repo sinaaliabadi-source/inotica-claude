@@ -7,6 +7,7 @@ $buyerMenu = [
     'orders'    => ['label' => 'سفارش‌های من',        'href' => url('/buyer/orders')],
     'downloads' => ['label' => 'دانلودها و لایسنس',   'href' => url('/buyer/downloads')],
     'needs'     => ['label' => 'نیازهای من',          'href' => url('/buyer/needs')],
+    'showcases' => ['label' => 'شوکیس‌های من',        'href' => url('/s')],
     'profile'   => ['label' => 'حساب کاربری',         'href' => url('/buyer/profile')],
 ];
 ?>

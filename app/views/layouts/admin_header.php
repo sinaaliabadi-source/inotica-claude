@@ -10,6 +10,7 @@ $adminMenu = [
     'withdrawals'=> ['label' => 'برداشت‌ها',       'href' => url('/admin/withdrawals')],
     'store'     => ['label' => 'فروشگاه اکانت',   'href' => url('/admin/store')],
     'needs'     => ['label' => 'سیستم‌یاب',       'href' => url('/admin/needs')],
+    'showcases' => ['label' => 'شوکیس‌ها',        'href' => url('/admin/showcases')],
     'leads'     => ['label' => 'لیدها',           'href' => url('/admin/leads')],
     'reviews'   => ['label' => 'نظرات',           'href' => url('/admin/reviews')],
     'tickets'   => ['label' => 'تیکت‌ها',         'href' => url('/admin/tickets')],
