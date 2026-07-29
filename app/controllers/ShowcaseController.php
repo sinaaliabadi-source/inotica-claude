@@ -1,7 +1,7 @@
 <?php
 /**
  * ShowcaseController — ثبت «شوکیس» توسط کاربران لاگین‌شده.
- * انتشار در اختیار ادمین است: شوکیس تازه با وضعیت «pending» ثبت و پس از تأیید منتشر می‌شود.
+ * شوکیس بلافاصله پس از ثبت منتشر می‌شود؛ نیازی به تأیید ادمین نیست.
  */
 final class ShowcaseController extends Controller
 {
@@ -12,7 +12,7 @@ final class ShowcaseController extends Controller
         Auth::requireLogin();
     }
 
-    /** فهرست شوکیس‌های خود کاربر با وضعیت‌شان */
+    /** فهرست شوکیس‌های خود کاربر */
     public function index(): void
     {
         $this->view('showcase/index', [
@@ -51,10 +51,12 @@ final class ShowcaseController extends Controller
         }
 
         $data = $this->collect('/s/create');
+        $data['screenshot'] = $this->uploadScreenshot('/s/create');
+
         Showcase::createForUser(array_merge($data, ['user_id' => (int) Auth::id()]));
 
         clear_old();
-        flash('showcase_ok', 'شوکیس شما ثبت شد و پس از تأیید ادمین منتشر می‌شود.');
+        flash('showcase_ok', 'شوکیس شما ثبت و منتشر شد.');
         redirect('/s');
     }
 
@@ -63,13 +65,11 @@ final class ShowcaseController extends Controller
         $this->requirePost();
         $showcase = $this->ownedOr404((int) ($params['id'] ?? 0));
 
-        if ($showcase['status'] !== 'pending') {
-            flash('error', 'این شوکیس دیگر قابل ویرایش نیست.');
-            redirect('/s');
-        }
-
         $data = $this->collect('/s/' . $showcase['id'] . '/edit');
-        Showcase::updatePending((int) $showcase['id'], (int) Auth::id(), $data);
+        // اسکرین‌شات فعلی را نگه دار مگر تصویر جدیدی آپلود شده باشد
+        $data['screenshot'] = $this->uploadScreenshot('/s/' . $showcase['id'] . '/edit') ?? $showcase['screenshot'];
+
+        Showcase::updateForUser((int) $showcase['id'], (int) Auth::id(), $data);
 
         clear_old();
         flash('showcase_ok', 'شوکیس به‌روزرسانی شد.');
@@ -106,5 +106,19 @@ final class ShowcaseController extends Controller
             'description' => trim((string) post('description', '')) ?: null,
             'demo_url'    => safe_http_url((string) post('demo_url', '')),
         ];
+    }
+
+    /** آپلود اسکرین‌شات در صورت ارسال؛ اختیاری است */
+    private function uploadScreenshot(string $errorRedirect): ?string
+    {
+        if (empty($_FILES['screenshot']['name'])) {
+            return null;
+        }
+        try {
+            return Uploader::saveShowcaseScreenshot('screenshot');
+        } catch (\RuntimeException $e) {
+            flash('error', $e->getMessage());
+            redirect($errorRedirect);
+        }
     }
 }

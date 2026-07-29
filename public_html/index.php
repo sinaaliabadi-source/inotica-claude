@@ -221,9 +221,7 @@ $router->post('/admin/needs/{id}/approve',  [AdminNeedController::class, 'approv
 $router->post('/admin/needs/{id}/reject',   [AdminNeedController::class, 'reject']);    // پرامپت #۹
 
 // شوکیس‌ها
-$router->get('/admin/showcases',                [AdminShowcaseController::class, 'index']);
-$router->post('/admin/showcases/{id}/approve',  [AdminShowcaseController::class, 'approve']);
-$router->post('/admin/showcases/{id}/reject',   [AdminShowcaseController::class, 'reject']);
+$router->get('/admin/showcases', [AdminShowcaseController::class, 'index']);
 
 // لیدها
 $router->get('/admin/leads',             [AdminLeadController::class, 'index']);

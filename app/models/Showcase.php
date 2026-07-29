@@ -1,16 +1,10 @@
 <?php
 /**
- * Showcase — ثبت «شوکیس» توسط کاربران؛ انتشار فقط پس از تأیید ادمین.
+ * Showcase — ثبت «شوکیس» توسط کاربران؛ بلافاصله پس از ثبت منتشر می‌شود (بدون تأیید ادمین).
  */
 final class Showcase extends Model
 {
     protected static string $table = 'showcases';
-
-    public const STATUS_LABELS = [
-        'pending'   => 'در انتظار تأیید',
-        'published' => 'منتشرشده',
-        'rejected'  => 'ردشده',
-    ];
 
     /** شوکیس‌های یک کاربر */
     public static function forUser(int $userId): array
@@ -23,12 +17,12 @@ final class Showcase extends Model
         return Database::fetch('SELECT * FROM showcases WHERE id = ? AND user_id = ? LIMIT 1', [$id, $userId]);
     }
 
-    /** ثبت شوکیس جدید؛ وضعیت اولیه همیشه pending (در انتظار تأیید ادمین) */
+    /** ثبت شوکیس جدید؛ بلافاصله منتشر می‌شود */
     public static function createForUser(array $d): int
     {
         return Database::insert(
-            'INSERT INTO showcases (user_id, title, slug, tagline, description, demo_url, status)
-             VALUES (?, ?, ?, ?, ?, ?, "pending")',
+            'INSERT INTO showcases (user_id, title, slug, tagline, description, demo_url, screenshot)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 (int) $d['user_id'],
                 $d['title'],
@@ -36,60 +30,28 @@ final class Showcase extends Model
                 $d['tagline'] ?? null,
                 $d['description'] ?? null,
                 $d['demo_url'] ?? null,
+                $d['screenshot'] ?? null,
             ]
         );
     }
 
-    /** ویرایش توسط کاربر فقط تا وقتی هنوز در انتظار تأیید است */
-    public static function updatePending(int $id, int $userId, array $d): void
+    /** ویرایش شوکیس توسط مالک آن */
+    public static function updateForUser(int $id, int $userId, array $d): void
     {
         Database::run(
-            'UPDATE showcases SET title = ?, tagline = ?, description = ?, demo_url = ?
-             WHERE id = ? AND user_id = ? AND status = "pending"',
-            [$d['title'], $d['tagline'] ?? null, $d['description'] ?? null, $d['demo_url'] ?? null, $id, $userId]
+            'UPDATE showcases SET title = ?, tagline = ?, description = ?, demo_url = ?, screenshot = ?
+             WHERE id = ? AND user_id = ?',
+            [$d['title'], $d['tagline'] ?? null, $d['description'] ?? null, $d['demo_url'] ?? null, $d['screenshot'] ?? null, $id, $userId]
         );
     }
 
-    public static function adminListing(array $f = []): array
+    public static function adminListing(): array
     {
-        $where  = ['1=1'];
-        $params = [];
-        if (!empty($f['status']) && isset(self::STATUS_LABELS[$f['status']])) {
-            $where[]  = 's.status = ?';
-            $params[] = $f['status'];
-        }
-        $whereSql = implode(' AND ', $where);
         return Database::fetchAll(
-            "SELECT s.*, u.name AS user_name, u.mobile AS user_mobile
+            'SELECT s.*, u.name AS user_name, u.mobile AS user_mobile
              FROM showcases s JOIN users u ON u.id = s.user_id
-             WHERE $whereSql ORDER BY s.id DESC LIMIT 300",
-            $params
+             ORDER BY s.id DESC LIMIT 300'
         );
-    }
-
-    public static function findById(int $id): ?array
-    {
-        return Database::fetch('SELECT * FROM showcases WHERE id = ? LIMIT 1', [$id]);
-    }
-
-    /** تأیید: pending → published */
-    public static function approve(int $id): void
-    {
-        Database::run(
-            "UPDATE showcases SET status = 'published', published_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'",
-            [$id]
-        );
-    }
-
-    /** رد: pending → rejected */
-    public static function reject(int $id): void
-    {
-        Database::run("UPDATE showcases SET status = 'rejected' WHERE id = ? AND status = 'pending'", [$id]);
-    }
-
-    public static function statusLabel(string $s): string
-    {
-        return self::STATUS_LABELS[$s] ?? $s;
     }
 
     public static function findBySlug(string $slug): ?array

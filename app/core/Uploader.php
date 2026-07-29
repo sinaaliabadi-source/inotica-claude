@@ -104,6 +104,49 @@ final class Uploader
         return 'img/avatars/' . $shard . '/' . $stored;   // نسبی به assets/ برای asset()
     }
 
+    /**
+     * آپلود اسکرین‌شات شوکیس به داخل webroot (public_html/assets/img/showcases) تا با CSP نمایش داده شود.
+     * فقط تصویر واقعی (getimagesize) با پسوند jpg/jpeg/png/webp؛ نام تصادفی.
+     * @return string مسیر نسبی برای asset()، مثل img/showcases/ab/xyz.png
+     * @throws RuntimeException در صورت خطای اعتبارسنجی
+     */
+    public static function saveShowcaseScreenshot(string $field): string
+    {
+        if (empty($_FILES[$field]) || !is_array($_FILES[$field]) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('تصویری انتخاب نشده است.');
+        }
+        $f = $_FILES[$field];
+        if (!is_uploaded_file($f['tmp_name'])) {
+            throw new RuntimeException('فایل نامعتبر است.');
+        }
+        if ((int) $f['size'] > 5 * 1024 * 1024) {   // سقف ۵ مگابایت برای اسکرین‌شات
+            throw new RuntimeException('حجم تصویر نباید بیش از ۵ مگابایت باشد.');
+        }
+
+        $info = @getimagesize($f['tmp_name']);
+        $map  = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+        if ($info === false || !isset($map[$info[2]])) {
+            throw new RuntimeException('فقط تصویر JPG، PNG یا WebP مجاز است.');
+        }
+        $ext = $map[$info[2]];
+
+        $webRoot = dirname(__DIR__, 2) . '/public_html';
+        $shard   = substr(bin2hex(random_bytes(1)), 0, 2);
+        $dir     = $webRoot . '/assets/img/showcases/' . $shard;
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException('عدم دسترسی به مسیر ذخیرهٔ تصویر.');
+        }
+
+        $stored = bin2hex(random_bytes(12)) . '.' . $ext;
+        $abs    = $dir . '/' . $stored;
+        if (!move_uploaded_file($f['tmp_name'], $abs)) {
+            throw new RuntimeException('انتقال تصویر ناموفق بود.');
+        }
+        @chmod($abs, 0644);
+
+        return 'img/showcases/' . $shard . '/' . $stored;   // نسبی به assets/ برای asset()
+    }
+
     private static function sanitizeName(string $name): string
     {
         $name = basename($name);

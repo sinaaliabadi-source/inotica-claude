@@ -11,9 +11,9 @@ $v      = fn(string $k) => $isEdit ? e($showcase[$k] ?? '') : old($k);
 
     <div class="card form-card" style="max-width:760px">
         <h2><?= $isEdit ? 'ویرایش شوکیس' : 'ثبت شوکیس جدید' ?></h2>
-        <p class="muted">پس از ثبت، شوکیس شما «در انتظار تأیید» می‌شود و پس از تأیید ادمین منتشر می‌شود.</p>
+        <p class="muted">پس از ثبت، شوکیس شما بلافاصله منتشر می‌شود.</p>
 
-        <form method="post" action="<?= e($action) ?>" class="stacked-form" novalidate>
+        <form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" class="stacked-form" novalidate>
             <?= csrf_field() ?>
 
             <label class="field"><span class="field-label">عنوان شوکیس *</span>
@@ -27,6 +27,16 @@ $v      = fn(string $k) => $isEdit ? e($showcase[$k] ?? '') : old($k);
 
             <label class="field"><span class="field-label">لینک دمو (اختیاری، http/https)</span>
                 <input type="url" name="demo_url" dir="ltr" value="<?= $v('demo_url') ?>" placeholder="https://"></label>
+
+            <label class="field"><span class="field-label">اسکرین‌شات (اختیاری، JPG/PNG/WebP تا ۵ مگابایت)</span>
+                <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp"></label>
+
+            <?php if ($isEdit && !empty($showcase['screenshot'])): ?>
+                <div class="field">
+                    <span class="field-label">اسکرین‌شات فعلی</span>
+                    <img src="<?= e(asset($showcase['screenshot'])) ?>" alt="" style="max-width:240px;border-radius:8px;display:block">
+                </div>
+            <?php endif; ?>
 
             <button type="submit" class="btn btn-primary"><?= $isEdit ? 'ذخیرهٔ تغییرات' : 'ثبت شوکیس' ?></button>
         </form>

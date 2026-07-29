@@ -1,5 +1,5 @@
 <?php
-/** شوکیس‌های من — فهرست با وضعیت */
+/** شوکیس‌های من — فهرست */
 $showcaseOk = flash('showcase_ok');
 ?>
 <?php include __DIR__ . '/../partials/flash.php'; ?>
@@ -17,26 +17,18 @@ $showcaseOk = flash('showcase_ok');
 
         <?php if (!empty($showcases)): ?>
             <table class="admin-table">
-                <thead><tr><th>عنوان</th><th>وضعیت</th><th>تاریخ</th><th></th></tr></thead>
+                <thead><tr><th>اسکرین‌شات</th><th>عنوان</th><th>تاریخ</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($showcases as $s): ?>
-                    <?php
-                        $cls = match ($s['status']) {
-                            'pending'   => 'pill pill-warn',
-                            'published' => 'pill pill-ok',
-                            'rejected'  => 'pill pill-danger',
-                            default     => 'pill',
-                        };
-                    ?>
                     <tr>
-                        <td><?= e($s['title']) ?></td>
-                        <td><span class="<?= e($cls) ?>"><?= e(Showcase::statusLabel($s['status'])) ?></span></td>
-                        <td><?= jdate('Y/m/d', $s['created_at']) ?></td>
                         <td>
-                            <?php if ($s['status'] === 'pending'): ?>
-                                <a href="<?= e(url('/s/' . $s['id'] . '/edit')) ?>" class="btn btn-ghost btn-sm">ویرایش</a>
-                            <?php endif; ?>
+                            <?php if (!empty($s['screenshot'])): ?>
+                                <img src="<?= e(asset($s['screenshot'])) ?>" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px">
+                            <?php else: ?>—<?php endif; ?>
                         </td>
+                        <td><?= e($s['title']) ?></td>
+                        <td><?= jdate('Y/m/d', $s['created_at']) ?></td>
+                        <td><a href="<?= e(url('/s/' . $s['id'] . '/edit')) ?>" class="btn btn-ghost btn-sm">ویرایش</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
