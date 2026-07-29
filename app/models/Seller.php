@@ -43,6 +43,13 @@ final class Seller extends Model
         );
     }
 
+    /** شناسهٔ کاربر صاحب این فروشنده (برای اعلان‌ها) */
+    public static function userIdFor(int $sellerId): ?int
+    {
+        $uid = Database::column('SELECT user_id FROM sellers WHERE id = ?', [$sellerId]);
+        return $uid !== null ? (int) $uid : null;
+    }
+
     public static function slugExists(string $slug, int $exceptId = 0): bool
     {
         return (int) Database::column('SELECT COUNT(*) FROM sellers WHERE slug = ? AND id <> ?', [$slug, $exceptId]) > 0;
@@ -58,6 +65,7 @@ final class Seller extends Model
                  VALUES ("seller", ?, ?, ?, ?, "active")',
                 [$d['display_name'], $d['email'] ?: null, $d['mobile'] ?: null, $d['password_hash'] ?: null]
             );
+            User::ensureSlug($userId, (string) $d['display_name']);
             $sid = Database::insert(
                 'INSERT INTO sellers (user_id, display_name, slug, bio, member_since_year, avg_response_hours,
                                       sales_count, rating, resolve_rate, badges, status)

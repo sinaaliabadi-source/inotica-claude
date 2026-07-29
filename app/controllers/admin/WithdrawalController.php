@@ -22,7 +22,9 @@ final class AdminWithdrawalController extends AdminBaseController
     {
         $this->requirePost();
         $id = (int) ($params['id'] ?? 0);
+        $w  = WithdrawalRequest::findById($id);
         WithdrawalRequest::approve($id);
+        $this->notifySeller($w, 'درخواست برداشت شما تأیید شد و آمادهٔ پرداخت است.');
         flash('admin_ok', 'درخواست تأیید شد و آمادهٔ پرداخت است.');
         redirect('/admin/withdrawals');
     }
@@ -33,7 +35,9 @@ final class AdminWithdrawalController extends AdminBaseController
         $this->requirePost();
         $id   = (int) ($params['id'] ?? 0);
         $note = trim((string) post('admin_note', ''));
+        $w    = WithdrawalRequest::findById($id);
         if (WithdrawalRequest::markPaid($id, $note)) {
+            $this->notifySeller($w, 'درخواست برداشت شما پرداخت شد.');
             flash('admin_ok', 'درخواست «پرداخت‌شده» ثبت شد.');
         } else {
             flash('admin_err', 'فقط درخواست‌های تأییدشده را می‌توان پرداخت‌شده کرد.');
@@ -59,6 +63,7 @@ final class AdminWithdrawalController extends AdminBaseController
             if (WithdrawalRequest::reject($id, $note)) {
                 WalletService::credit((int) $w['seller_id'], (int) $w['amount'], 'adjustment', 'withdrawal', $id,
                     'بازگشت مبلغ برداشت ردشده #' . $id);
+                $this->notifySeller($w, 'درخواست برداشت شما رد شد و مبلغ به بالانس شما بازگشت.');
             }
             Database::commit();
             flash('admin_ok', 'درخواست رد و مبلغ به بالانس فروشنده بازگردانده شد.');
@@ -68,5 +73,17 @@ final class AdminWithdrawalController extends AdminBaseController
             flash('admin_err', 'خطا در رد درخواست.');
         }
         redirect('/admin/withdrawals');
+    }
+
+    /** اعلان به کاربر صاحب این درخواست برداشت، اگر یافت شد */
+    private function notifySeller(?array $withdrawal, string $message): void
+    {
+        if (!$withdrawal) {
+            return;
+        }
+        $userId = Seller::userIdFor((int) $withdrawal['seller_id']);
+        if ($userId) {
+            Notification::create($userId, $message, '/seller/withdrawals');
+        }
     }
 }

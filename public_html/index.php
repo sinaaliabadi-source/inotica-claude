@@ -146,6 +146,15 @@ $router->post('/s/store',         [ShowcaseController::class, 'store']);
 $router->get('/s/{id}/edit',      [ShowcaseController::class, 'edit']);
 $router->post('/s/{id}/update',   [ShowcaseController::class, 'update']);
 
+// کامیونیتی — فهرست عمومی شوکیس‌ها
+$router->get('/community', [CommunityController::class, 'index']);
+
+// اعلان‌ها
+$router->get('/notifications', [NotificationController::class, 'index']);
+
+// پروفایل عمومی کاربر
+$router->get('/@{slug}', [ProfileController::class, 'show']);
+
 // سیستم‌یاب
 $router->get('/sistemyab',                    [SistemyabController::class, 'board']);
 $router->post('/sistemyab/need',              [SistemyabController::class, 'submitNeed']);

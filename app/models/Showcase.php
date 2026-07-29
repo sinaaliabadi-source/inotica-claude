@@ -54,6 +54,16 @@ final class Showcase extends Model
         );
     }
 
+    /** فهرست عمومی شوکیس‌ها برای صفحهٔ کامیونیتی */
+    public static function communityListing(): array
+    {
+        return Database::fetchAll(
+            'SELECT s.*, u.name AS user_name, u.slug AS user_slug
+             FROM showcases s JOIN users u ON u.id = s.user_id
+             ORDER BY s.id DESC LIMIT 100'
+        );
+    }
+
     public static function findBySlug(string $slug): ?array
     {
         return Database::fetch('SELECT * FROM showcases WHERE slug = ? LIMIT 1', [$slug]);

@@ -54,12 +54,15 @@ final class Auth
 
     public static function login(array $user): void
     {
+        $slug = User::ensureSlug((int) $user['id'], (string) $user['name']);
+
         session_regenerate_id(true);
         $_SESSION['auth'] = [
             'id'    => (int) $user['id'],
             'role'  => $user['role'],
             'name'  => $user['name'],
             'email' => $user['email'],
+            'slug'  => $slug,
         ];
         Database::run('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?', [$user['id']]);
     }

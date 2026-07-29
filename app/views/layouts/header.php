@@ -6,6 +6,7 @@ $menu = [
     'home'          => ['label' => 'خانه',        'href' => url('/')],
     'products'      => ['label' => 'محصولات',      'href' => url('/products')],
     'sistemyab'     => ['label' => 'سیستم‌یاب',    'href' => url('/sistemyab')],
+    'community'     => ['label' => 'کامیونیتی',    'href' => url('/community')],
     'news'          => ['label' => 'تازه‌ها',      'href' => url('/news')],
     'become-seller' => ['label' => 'فروشنده شو',   'href' => url('/become-seller')],
 ];

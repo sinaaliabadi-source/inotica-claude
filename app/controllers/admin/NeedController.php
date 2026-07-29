@@ -52,7 +52,11 @@ final class AdminNeedController extends AdminBaseController
     {
         $this->requirePost();
         $id = (int) ($params['id'] ?? 0);
+        $need = Need::findById($id);
         Need::approve($id);
+        if ($need && !empty($need['user_id'])) {
+            Notification::create((int) $need['user_id'], 'نیاز «' . $need['title'] . '» تأیید و در سیستم‌یاب منتشر شد.', '/buyer/needs');
+        }
         flash('admin_ok', 'نیاز تأیید و در سیستم‌یاب منتشر شد.');
         redirect($this->backTo());
     }
@@ -62,7 +66,11 @@ final class AdminNeedController extends AdminBaseController
     {
         $this->requirePost();
         $id = (int) ($params['id'] ?? 0);
+        $need = Need::findById($id);
         Need::reject($id);
+        if ($need && !empty($need['user_id'])) {
+            Notification::create((int) $need['user_id'], 'نیاز «' . $need['title'] . '» رد شد.', '/buyer/needs');
+        }
         flash('admin_ok', 'نیاز رد شد.');
         redirect($this->backTo());
     }

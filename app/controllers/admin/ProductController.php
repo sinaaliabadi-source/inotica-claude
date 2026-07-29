@@ -58,12 +58,25 @@ final class AdminProductController extends AdminBaseController
     {
         $this->requirePost();
         $id = (int) ($params['id'] ?? 0);
-        if (!Product::findByIdFull($id)) {
+        $existing = Product::findByIdFull($id);
+        if (!$existing) {
             abort(404);
         }
         $data = $this->collect($id);
         Product::updateProduct($id, $data['fields']);
         Product::syncLicenses($id, $data['licenses']);
+
+        $newStatus = $data['fields']['status'];
+        if ($newStatus !== $existing['status'] && in_array($newStatus, ['published', 'rejected'], true)) {
+            $userId = Seller::userIdFor((int) $existing['seller_id']);
+            if ($userId) {
+                $msg = $newStatus === 'published'
+                    ? 'محصول «' . $existing['title'] . '» تأیید و منتشر شد.'
+                    : 'محصول «' . $existing['title'] . '» رد شد.';
+                Notification::create($userId, $msg, '/seller/products/' . $id . '/edit');
+            }
+        }
+
         flash('admin_ok', 'محصول به‌روزرسانی شد.');
         redirect('/admin/products/' . $id . '/edit');
     }

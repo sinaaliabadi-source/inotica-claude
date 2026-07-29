@@ -8,8 +8,10 @@ $buyerMenu = [
     'downloads' => ['label' => 'دانلودها و لایسنس',   'href' => url('/buyer/downloads')],
     'needs'     => ['label' => 'نیازهای من',          'href' => url('/buyer/needs')],
     'showcases' => ['label' => 'شوکیس‌های من',        'href' => url('/s')],
+    'notify'    => ['label' => 'اعلان‌ها',            'href' => url('/notifications')],
     'profile'   => ['label' => 'حساب کاربری',         'href' => url('/buyer/profile')],
 ];
+$unreadCount = $u ? Notification::unreadCount((int) $u['id']) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -30,8 +32,11 @@ $buyerMenu = [
         <nav class="admin-nav">
             <?php foreach ($buyerMenu as $key => $item): ?>
                 <a href="<?= e($item['href']) ?>"
-                   class="admin-nav-link<?= $buyer_active === $key ? ' is-active' : '' ?>"><?= e($item['label']) ?></a>
+                   class="admin-nav-link<?= $buyer_active === $key ? ' is-active' : '' ?>"><?= e($item['label']) ?><?= ($key === 'notify' && $unreadCount > 0) ? ' (' . fa_digits($unreadCount) . ')' : '' ?></a>
             <?php endforeach; ?>
+            <?php if (!empty($u['slug'])): ?>
+                <a href="<?= e(url('/@' . $u['slug'])) ?>" class="admin-nav-link">پروفایل عمومی من</a>
+            <?php endif; ?>
             <a href="<?= e(url('/')) ?>" class="admin-nav-link">↩ بازگشت به سایت</a>
         </nav>
     </aside>
